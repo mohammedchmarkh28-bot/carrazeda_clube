@@ -1,0 +1,23 @@
+{
+  "name": "Carrazeda Coffee Club",
+  "short_name": "Carrazeda",
+  "description": "Carte de fidélité et gestion caisse Carrazeda Coffee Club",
+  "start_url": "./client.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B252F",
+  "theme_color": "#0B252F",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "carrazeda logo_Plan de travail 1_2.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "carrazeda logo_Plan de travail 1_2.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

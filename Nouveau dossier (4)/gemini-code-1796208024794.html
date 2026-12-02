@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carrazeda Coffee Club — Administration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --primary-deep: #184A5B;
+      --primary-dark: #103542;
+      --primary-darker: #0B252F;
+      --accent-warm: #C99A66;
+      --accent-warm-dark: #A67B4B;
+      --recall-sage: #C9BFAE;
+      --recall-cream: #E6D7C3;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--primary-darker);
+      color: var(--recall-cream);
+    }
+
+    .carrazeda-card {
+      background: linear-gradient(155deg, var(--primary-deep) 0%, var(--primary-dark) 100%);
+      border: 1px solid rgba(201, 154, 102, 0.35);
+    }
+
+    .carrazeda-surface {
+      background-color: var(--primary-darker);
+      border: 1px solid rgba(201, 191, 174, 0.22);
+    }
+
+    .carrazeda-btn {
+      background: linear-gradient(135deg, var(--accent-warm) 0%, var(--accent-warm-dark) 100%);
+      color: var(--primary-darker);
+    }
+
+    .pdp-circle {
+      border-radius: 9999px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pdp-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 bg-[#0B252F]/95 backdrop-blur border-b border-[#C99A66]/30 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="pdp-circle w-12 h-12 border-2 border-[#C99A66] shadow-lg bg-[#144858]">
+          <img src="carrazeda logo_Plan de travail 1_2.png" alt="Logo Carrazeda" class="pdp-img"
+            onerror="this.style.display='none'; document.getElementById('admin-logo-svg').classList.remove('hidden');" />
+          <svg id="admin-logo-svg" viewBox="0 0 400 400" class="hidden w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="200" cy="200" r="196" fill="#144858" />
+            <path d="M192 92 C142 92, 106 138, 106 196 C106 244, 134 274, 172 274 C202 274, 224 252, 238 226"
+              fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" />
+            <path d="M248 82 L186 286 M206 94 C252 90, 286 108, 286 136 C286 164, 246 184, 194 186 L292 246"
+              fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="200" y="342" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif"
+              font-size="25" font-weight="500" letter-spacing="8">CARRAZEDA</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg tracking-wide text-[#E6D7C3]">
+            CARRAZEDA <span class="text-[#C99A66]">ADMIN</span>
+          </h1>
+          <p class="text-[11px] text-[#C9BFAE]/80">Gestion Fidélité, Clients & Comptes Équipe</p>
+        </div>
+      </div>
+
+      <div id="admin-header-right" class="hidden items-center gap-3">
+        <label class="cursor-pointer pdp-circle w-11 h-11 border-2 border-[#C99A66] bg-[#184A5B]" title="Changer ma photo de profil admin">
+          <img id="admin-avatar-img" src="" alt="Profil Admin" class="hidden pdp-img" />
+          <span id="admin-avatar-initials" class="text-xs font-extrabold text-[#E6D7C3] leading-none">AD</span>
+          <input type="file" accept="image/*" onchange="handleAdminAvatarUpload(event)" class="hidden" />
+        </label>
+        <button id="btn-admin-logout" onclick="logoutAdmin()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#184A5B] text-[#E6D7C3] border border-[#C99A66]/40">
+          Déconnexion
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#184A5B] border border-[#C99A66] text-[#E6D7C3] px-4 py-3 rounded-xl shadow-2xl text-sm font-medium"></div>
+
+  <!-- Main -->
+  <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6">
+
+    <!-- Admin Auth & Account Creation -->
+    <div id="admin-auth" class="max-w-md mx-auto carrazeda-card rounded-2xl p-6 space-y-5 shadow-2xl">
+      <div class="text-center space-y-1">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-[#0B252F]/70 text-[#E6D7C3] border border-[#C9BFAE]/25">
+          Accès Restreint
+        </span>
+        <h2 class="text-2xl font-extrabold text-white pt-1">Espace Gérant</h2>
+        <p class="text-xs text-[#C9BFAE]">Les nouveaux comptes admin nécessitent l'approbation du propriétaire.</p>
+      </div>
+
+      <div class="grid grid-cols-2 carrazeda-surface p-1 rounded-xl">
+        <button onclick="setAdminAuthTab('login')" id="atab-auth-login"
+          class="py-2 rounded-lg text-xs font-bold carrazeda-btn">Connexion</button>
+        <button onclick="setAdminAuthTab('create')" id="atab-auth-create"
+          class="py-2 rounded-lg text-xs font-bold text-[#C9BFAE]">Créer Compte Admin</button>
+      </div>
+
+      <form id="form-admin-login" onsubmit="handleAdminLogin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs text-[#C9BFAE] mb-1">Numéro Admin</label>
+          <input type="tel" id="admin-login-phone" required placeholder="0600000000"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B252F] border border-[#C9BFAE]/25 text-sm text-white font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#C9BFAE] mb-1">Code PIN Admin (4 chiffres)</label>
+          <input type="password" id="admin-login-pin" required maxlength="4" pattern="\d{4}" placeholder="••••"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B252F] border border-[#C9BFAE]/25 text-sm text-white tracking-widest" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl font-bold text-sm carrazeda-btn">
+          Se connecter
+        </button>
+        <button type="button" onclick="quickOwnerLogin()" class="w-full py-2 rounded-xl text-xs bg-[#0B252F]/80 text-[#E6D7C3] border border-[#C99A66]/30">
+          Connexion Rapide Propriétaire (0600000000 / 0000)
+        </button>
+      </form>
+
+      <form id="form-admin-create" onsubmit="handleAdminCreateAccount(event)" class="space-y-3.5 hidden">
+        <div>
+          <label class="block text-xs text-[#C9BFAE] mb-1">Nom & Rôle</label>
+          <input type="text" id="admin-reg-name" required placeholder="Ex: Karim — Gérant / Barista"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B252F] border border-[#C9BFAE]/25 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#C9BFAE] mb-1">Numéro de téléphone</label>
+          <input type="tel" id="admin-reg-phone" required placeholder="0611223344"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B252F] border border-[#C9BFAE]/25 text-sm text-white font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#C9BFAE] mb-1">Choisir un Code PIN (4 chiffres)</label>
+          <input type="password" id="admin-reg-pin" required maxlength="4" pattern="\d{4}" placeholder="Ex: 5555"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B252F] border border-[#C9BFAE]/25 text-sm text-white tracking-widest" />
+        </div>
+        <div class="p-3 rounded-xl carrazeda-surface text-[11px] text-[#E6D7C3]">
+          Votre demande restera <strong class="text-[#C99A66]">En attente d'approbation</strong> jusqu'à validation par le propriétaire.
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl font-bold text-sm carrazeda-btn">
+          Demander la création du compte
+        </button>
+      </form>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="hidden space-y-6">
+
+      <!-- Active Admin Identity Banner -->
+      <div class="carrazeda-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <label class="cursor-pointer pdp-circle w-12 h-12 border-2 border-[#C99A66] bg-[#0B252F]" title="Modifier photo profil admin">
+            <img id="banner-admin-avatar-img" src="" alt="Admin" class="hidden pdp-img" />
+            <span id="banner-admin-avatar-initials" class="text-sm font-extrabold text-[#E6D7C3] leading-none">AD</span>
+            <input type="file" accept="image/*" onchange="handleAdminAvatarUpload(event)" class="hidden" />
+          </label>
+          <div class="text-xs">
+            <p class="text-[#C9BFAE]">Compte admin connecté :</p>
+            <p id="active-admin-label" class="text-sm font-extrabold text-white"></p>
+          </div>
+        </div>
+        <span id="pending-admins-badge" class="hidden px-3 py-1 rounded-full bg-[#0B252F] text-[#C99A66] border border-[#C99A66] text-xs font-bold"></span>
+      </div>
+
+      <!-- Exclusive Admin Points Crediting by Client Numeric Code OR Linked Phone -->
+      <div class="carrazeda-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider font-bold text-[#C99A66]">Ajout de points (Réservé à l'Admin)</span>
+            <p class="text-xs text-[#C9BFAE]">Saisissez le <strong class="text-white">Code Client</strong> (ex: 741928) ou le <strong class="text-white">Numéro de téléphone</strong> lié + montant (DH).</p>
+          </div>
+          <span class="text-xs font-bold text-[#E6D7C3]">1 DH = 1 pt</span>
+        </div>
+
+        <form onsubmit="handleAdminAddPoints(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-5">
+            <label class="block text-xs text-[#C9BFAE] mb-1">Code Client ou Numéro de Téléphone</label>
+            <input type="text" id="admin-lookup-input" oninput="previewMatchedClient()" required placeholder="741928 ou 0661112233"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B252F] border border-[#C99A66]/45 text-sm text-white font-mono" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs text-[#C9BFAE] mb-1">Montant Achat (DH)</label>
+            <input type="number" id="admin-purchase-amount" oninput="previewMatchedClient()" min="1" step="0.5" required placeholder="Ex: 50"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B252F] border border-[#C99A66]/30 text-sm text-white font-mono" />
+          </div>
+          <div class="sm:col-span-4">
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl font-bold text-sm carrazeda-btn">
+              Ajouter les points
+            </button>
+          </div>
+        </form>
+
+        <div id="admin-matched-client-preview" class="hidden p-3 rounded-xl carrazeda-surface border-[#C99A66]/40 text-xs flex flex-wrap items-center justify-between gap-2"></div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="carrazeda-card rounded-2xl p-4">
+          <p class="text-xs text-[#C9BFAE]">Clients Inscrits</p>
+          <p id="kpi-clients" class="text-2xl font-extrabold text-white mt-1">0</p>
+        </div>
+        <div class="carrazeda-card rounded-2xl p-4">
+          <p class="text-xs text-[#C9BFAE]">Points en Circulation</p>
+          <p id="kpi-points" class="text-2xl font-extrabold text-[#C99A66] mt-1">0</p>
+        </div>
+        <div class="carrazeda-card rounded-2xl p-4">
+          <p class="text-xs text-[#C9BFAE]">Inactifs (+7 Jours)</p>
+          <p id="kpi-inactive-7d" class="text-2xl font-extrabold text-[#E6D7C3] mt-1">0</p>
+        </div>
+        <div class="carrazeda-card rounded-2xl p-4">
+          <p class="text-xs text-[#C9BFAE]">PIN Oubliés</p>
+          <p id="kpi-pin-requests" class="text-2xl font-extrabold text-[#C99A66] mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- +7 Days Inactive Alert -->
+      <div id="inactive-alert-box" class="hidden carrazeda-card rounded-2xl p-5 border-[#C99A66] space-y-3">
+        <h3 class="font-bold text-base text-[#E6D7C3]">Clients absents depuis +7 jours (Relance WhatsApp + Lien)</h3>
+        <div id="inactive-clients-list" class="space-y-2"></div>
+      </div>
+
+      <!-- PIN Requests -->
+      <div id="pin-requests-section" class="hidden carrazeda-card rounded-2xl p-5 border-[#C99A66] space-y-3">
+        <h3 class="font-bold text-base text-[#E6D7C3]">Demandes de réinitialisation de Code PIN</h3>
+        <div id="pin-requests-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button onclick="setAdminTab('validate')" id="atab-validate" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold carrazeda-btn whitespace-nowrap">
+          Scanner & Validation QR
+        </button>
+        <button onclick="setAdminTab('clients')" id="atab-clients" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#184A5B] text-[#E6D7C3] border border-[#C99A66]/30 whitespace-nowrap">
+          Clients & Fidèles
+        </button>
+        <button onclick="setAdminTab('team')" id="atab-team" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#184A5B] text-[#E6D7C3] border border-[#C99A66]/30 whitespace-nowrap">
+          Comptes Admin (Approbation)
+        </button>
+        <button onclick="setAdminTab('settings')" id="atab-settings" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#184A5B] text-[#E6D7C3] border border-[#C99A66]/30 whitespace-nowrap">
+          Catalogue & Options
+        </button>
+      </div>
+
+      <!-- Tab 1: Scan + Client Profile & Product Code + Pending Tickets -->
+      <div id="apanel-validate" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 carrazeda-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h3 class="font-bold text-base text-white">Scanner / Saisir un Ticket Échange</h3>
+              <p class="text-xs text-[#C9BFAE]">Affiche directement le profil client + le code produit de la commande.</p>
+            </div>
+            <button type="button" onclick="toggleCameraScanner()" id="btn-toggle-camera"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0B252F] text-[#C99A66] border border-[#C99A66]/50 hover:border-[#C99A66]">
+              Ouvrir Caméra Scan
+            </button>
+          </div>
+
+          <!-- Live Camera Scanner Box -->
+          <div id="camera-scanner-box" class="hidden carrazeda-surface rounded-2xl p-3 space-y-2 border-[#C99A66]/50">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-[#C99A66]">Caméra en cours de scan...</span>
+              <button type="button" onclick="stopCameraScanner()" class="text-[#C9BFAE] hover:text-white">Fermer caméra</button>
+            </div>
+            <video id="qr-video" playsinline muted class="w-full max-h-64 rounded-xl bg-black object-cover"></video>
+            <p id="camera-status-text" class="text-[11px] text-[#C9BFAE]">Dirigez la caméra vers le QR Code du client.</p>
+          </div>
+
+          <!-- Code Input -->
+          <div class="flex gap-2">
+            <input type="text" id="admin-qr-input" oninput="inspectTicketCode()" placeholder="Ex: CRZ-4821"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0B252F] border border-[#C99A66]/35 text-white text-sm uppercase font-mono" />
+            <button type="button" onclick="inspectTicketCode()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0B252F] text-[#E6D7C3] border border-[#C99A66]/40">
+              Afficher
+            </button>
+          </div>
+
+          <!-- Scanned Client Profile + Product Code Card -->
+          <div id="scanned-ticket-details" class="hidden p-4 rounded-2xl carrazeda-surface border-[#C99A66] space-y-4">
+            <div class="flex items-center justify-between gap-3 border-b border-[#C9BFAE]/15 pb-3">
+              <div class="flex items-center gap-3">
+                <div class="pdp-circle w-12 h-12 border-2 border-[#C99A66] bg-[#184A5B]">
+                  <img id="scan-client-avatar-img" src="" alt="Client" class="hidden pdp-img" />
+                  <span id="scan-client-avatar-initials" class="text-sm font-extrabold text-[#E6D7C3] leading-none">CL</span>
+                </div>
+                <div>
+                  <p class="text-[10px] uppercase tracking-wider text-[#C99A66] font-bold">Profil Client Commande</p>
+                  <h4 id="scan-client-name" class="text-base font-extrabold text-white"></h4>
+                  <p id="scan-client-meta" class="text-xs font-mono text-[#C9BFAE]"></p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-[10px] text-[#C9BFAE]">Solde actuel</p>
+                <p id="scan-client-points" class="text-base font-extrabold text-[#C99A66]"></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-[#103542] border border-[#C99A66]/30">
+                <p class="text-[#C9BFAE] text-[10px] uppercase">Code Produit Commandé</p>
+                <p id="scan-product-code" class="text-base font-extrabold font-mono text-[#C99A66] mt-0.5"></p>
+              </div>
+              <div class="p-3 rounded-xl bg-[#103542] border border-[#C99A66]/30">
+                <p class="text-[#C9BFAE] text-[10px] uppercase">Produit & Coût</p>
+                <p id="scan-product-name" class="text-sm font-bold text-white mt-0.5"></p>
+                <p id="scan-product-cost" class="text-xs font-semibold text-[#E6D7C3]"></p>
+              </div>
+            </div>
+
+            <button type="button" id="btn-confirm-ticket" onclick="validateRedemptionTicket()"
+              class="w-full py-2.5 rounded-xl font-bold text-sm carrazeda-btn">
+              Confirmer & Déduire les points
+            </button>
+          </div>
+
+          <div id="admin-validation-feedback" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+        </div>
+
+        <div class="lg:col-span-5 carrazeda-card rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-base text-white">Tickets Actifs en Cours</h3>
+          <div id="admin-active-tickets" class="space-y-2 max-h-96 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2 -->
+      <div id="apanel-clients" class="hidden space-y-6">
+        <div class="carrazeda-card rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-base text-white">Classement des Clients Fidèles</h3>
+          <div id="loyal-leaderboard" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="carrazeda-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-bold text-base text-white">Liste des Clients Inscrits</h3>
+            <input type="text" id="client-search" oninput="renderAdminClients()" placeholder="Rechercher nom, code ou téléphone..."
+              class="px-3.5 py-2 rounded-xl bg-[#0B252F] border border-[#C9BFAE]/25 text-white text-xs sm:w-64" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-[#C9BFAE]/20 text-[#C9BFAE]">
+                  <th class="py-2.5 px-2">Rang & Client</th>
+                  <th class="py-2.5 px-2">Code & Tél Lié</th>
+                  <th class="py-2.5 px-2">Points</th>
+                  <th class="py-2.5 px-2">Dernière visite</th>
+                  <th class="py-2.5 px-2 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-clients-tbody" class="divide-y divide-[#C9BFAE]/10"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3 -->
+      <div id="apanel-team" class="hidden carrazeda-card rounded-2xl p-5 space-y-4">
+        <div>
+          <h3 class="font-bold text-base text-white">Gestion des Comptes Administrateurs</h3>
+          <p class="text-xs text-[#C9BFAE]">Seul le propriétaire peut approuver ou refuser les nouveaux comptes admin.</p>
+        </div>
+        <div id="admin-accounts-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Tab 4 -->
+      <div id="apanel-settings" class="hidden carrazeda-card rounded-2xl p-5 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="carrazeda-surface p-4 rounded-xl flex items-center justify-between">
+            <div>
+              <p class="text-sm font-bold text-white">Happy Hour (x2)</p>
+              <p class="text-[11px] text-[#C9BFAE]">Double les points ajoutés</p>
+            </div>
+            <input type="checkbox" id="toggle-happy-hour" onchange="toggleSetting('happyHour')" class="w-5 h-5 accent-[#C99A66]" />
+          </div>
+          <div class="carrazeda-surface p-4 rounded-xl flex items-center justify-between">
+            <div>
+              <p class="text-sm font-bold text-white">Roue de la Chance</p>
+              <p class="text-[11px] text-[#C9BFAE]">Active / désactive le Spin</p>
+            </div>
+            <input type="checkbox" id="toggle-spin" onchange="toggleSetting('spinEnabled')" class="w-5 h-5 accent-[#C99A66]" />
+          </div>
+          <div class="carrazeda-surface p-4 rounded-xl">
+            <p class="text-xs text-[#C9BFAE] mb-1">Règle de base</p>
+            <p class="text-sm font-bold text-[#C99A66]">1 DH = 1 Point (Tout ou Rien)</p>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-bold text-sm text-[#E6D7C3] mb-3">Modifier les points du Catalogue Menu</h4>
+          <div id="admin-menu-editor" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'carrazeda_shared_db_v1';
+    const CLIENT_PORTAL_FILENAME = 'client.html';
+
+    let currentAdmin = null;
+    let cameraStream = null;
+    let scanLoopId = null;
+
+    function extractTicketCode(rawValue) {
+      if (!rawValue) return '';
+      const str = String(rawValue).trim();
+      try {
+        const url = new URL(str);
+        const paramCode = url.searchParams.get('scan') || url.searchParams.get('code');
+        if (paramCode) return paramCode.trim().toUpperCase();
+      } catch {
+        // Not a full URL; check query or direct code
+      }
+      const match = str.match(/CRZ-\d+/i);
+      return match ? match[0].toUpperCase() : str.toUpperCase();
+    }
+
+    function inspectTicketCode(overrideCode) {
+      const db = loadDb();
+      const inputEl = document.getElementById('admin-qr-input');
+      const rawCode = overrideCode !== undefined ? overrideCode : inputEl.value;
+      const code = extractTicketCode(rawCode);
+      if (overrideCode !== undefined) inputEl.value = code;
+
+      const detailsBox = document.getElementById('scanned-ticket-details');
+      if (!db || !code) {
+        detailsBox.classList.add('hidden');
+        return;
+      }
+
+      const ticket = (db.tickets || []).find(t => t.code.toUpperCase() === code && t.status === 'pending');
+      if (!ticket) {
+        detailsBox.classList.add('hidden');
+        return;
+      }
+
+      const client = (db.clients || []).find(c => c.id === ticket.clientId) || {};
+      const itemCode = ticket.itemCode || (ticket.itemId ? ticket.itemId.toUpperCase() : 'PROD');
+
+      detailsBox.classList.remove('hidden');
+      document.getElementById('scan-client-name').textContent = client.name || ticket.clientName || 'Client';
+      document.getElementById('scan-client-meta').textContent =
+        `Code Client: ${client.clientCode || ticket.clientCode || '---'} • +${client.phone || ticket.clientPhone || ''}`;
+      document.getElementById('scan-client-points').textContent = `${client.points ?? 0} pts`;
+
+      const initials = getInitials(client.name || ticket.clientName || 'CL');
+      document.getElementById('scan-client-avatar-initials').textContent = initials;
+      const avatarImg = document.getElementById('scan-client-avatar-img');
+      if (client.avatar) {
+        avatarImg.src = client.avatar;
+        avatarImg.classList.remove('hidden');
+      } else {
+        avatarImg.src = '';
+        avatarImg.classList.add('hidden');
+      }
+
+      document.getElementById('scan-product-code').textContent = itemCode;
+      document.getElementById('scan-product-name').textContent = ticket.itemName;
+      document.getElementById('scan-product-cost').textContent = `À déduire : ${ticket.ptsCost} pts`;
+    }
+
+    async function toggleCameraScanner() {
+      const box = document.getElementById('camera-scanner-box');
+      if (!box.classList.contains('hidden')) {
+        stopCameraScanner();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !('BarcodeDetector' in window)) {
+        box.classList.remove('hidden');
+        document.getElementById('qr-video').classList.add('hidden');
+        document.getElementById('camera-status-text').textContent =
+          'Caméra directe non supportée sur ce navigateur : scannez avec la caméra du téléphone (elle ouvrira admin.html?scan=...) ou saisissez le code CRZ-XXXX.';
+        return;
+      }
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.getElementById('qr-video');
+        video.classList.remove('hidden');
+        video.srcObject = cameraStream;
+        await video.play();
+        box.classList.remove('hidden');
+
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
+        const scanFrame = async () => {
+          if (!cameraStream || video.readyState < 2) {
+            scanLoopId = requestAnimationFrame(scanFrame);
+            return;
+          }
+          try {
+            const barcodes = await detector.detect(video);
+            if (barcodes.length > 0 && barcodes[0].rawValue) {
+              const detectedCode = extractTicketCode(barcodes[0].rawValue);
+              stopCameraScanner();
+              inspectTicketCode(detectedCode);
+              showToast(`QR scanné : ${detectedCode}`);
+              return;
+            }
+          } catch {
+            // Continue scanning next frame
+          }
+          scanLoopId = requestAnimationFrame(scanFrame);
+        };
+        scanLoopId = requestAnimationFrame(scanFrame);
+      } catch {
+        showToast('Accès caméra refusé ou indisponible.', true);
+      }
+    }
+
+    function stopCameraScanner() {
+      if (scanLoopId) {
+        cancelAnimationFrame(scanLoopId);
+        scanLoopId = null;
+      }
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      document.getElementById('camera-scanner-box').classList.add('hidden');
+    }
+
+    function consumeUrlScanParam() {
+      const params = new URLSearchParams(window.location.search);
+      const scanParam = params.get('scan') || params.get('code');
+      if (!scanParam) return;
+      const code = extractTicketCode(scanParam);
+      if (!code) return;
+      setAdminTab('validate');
+      inspectTicketCode(code);
+    }
+
+    function normalizeMoroccoPhone(raw) {
+      let digits = (raw || '').replace(/\D/g, '');
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      if (digits.startsWith('212')) digits = digits.slice(3);
+      if (digits.startsWith('0')) digits = digits.slice(1);
+      if (digits.length !== 9) return null;
+      return `212${digits}`;
+    }
+
+    function findClientByCodeOrPhone(db, rawQuery) {
+      const q = (rawQuery || '').trim();
+      if (!q) return null;
+      const digitsOnly = q.replace(/\D/g, '');
+
+      const byCode = (db.clients || []).find(c => String(c.clientCode || '') === digitsOnly && digitsOnly.length === 6);
+      if (byCode) return byCode;
+
+      const normPhone = normalizeMoroccoPhone(q);
+      return (db.clients || []).find(
+        c => c.phone === normPhone || c.nationalNumber === digitsOnly || c.phone === digitsOnly
+      ) || null;
+    }
+
+    function previewMatchedClient() {
+      const db = loadDb();
+      const preview = document.getElementById('admin-matched-client-preview');
+      if (!db) return preview.classList.add('hidden');
+
+      const query = document.getElementById('admin-lookup-input').value;
+      const amount = parseFloat(document.getElementById('admin-purchase-amount').value);
+      const client = findClientByCodeOrPhone(db, query);
+
+      if (!client) {
+        preview.classList.add('hidden');
+        return;
+      }
+
+      const basePts = !isNaN(amount) && amount > 0 ? Math.round(amount) : 0;
+      const earned = db.happyHour ? basePts * 2 : basePts;
+
+      preview.classList.remove('hidden');
+      preview.innerHTML = `
+        <div>
+          <strong class="text-white">${client.name}</strong>
+          <span class="text-[#C99A66] font-mono font-bold ml-2">Code: ${client.clientCode}</span>
+          <span class="text-[#C9BFAE] font-mono ml-2">+${client.phone}</span>
+          <span class="text-[#E6D7C3] ml-2">• Solde actuel : <strong>${client.points} pts</strong></span>
+        </div>
+        <div class="font-bold text-[#C99A66]">
+          ${earned > 0 ? `À ajouter : +${earned} pts` : 'Entrez le montant en DH'}
+        </div>
+      `;
+    }
+
+    function handleAdminAddPoints(e) {
+      e.preventDefault();
+      const db = loadDb();
+      if (!db) return showToast('Base non initialisée.', true);
+
+      const query = document.getElementById('admin-lookup-input').value;
+      const amount = parseFloat(document.getElementById('admin-purchase-amount').value);
+      if (isNaN(amount) || amount <= 0) return showToast('Montant invalide.', true);
+
+      const client = findClientByCodeOrPhone(db, query);
+      if (!client) return showToast('Aucun client trouvé avec ce Code Client ou Numéro.', true);
+
+      const basePts = Math.round(amount);
+      const earned = db.happyHour ? basePts * 2 : basePts;
+      client.points += earned;
+      client.lastVisit = new Date().toISOString().slice(0, 10);
+      client.notifications.unshift({
+        id: 'n_' + Date.now(),
+        text: `+${earned} points ajoutés par la caisse (Code ${client.clientCode}) pour un achat de ${basePts} DH.`,
+        date: 'À l’instant'
+      });
+
+      saveDb(db);
+      e.target.reset();
+      document.getElementById('admin-matched-client-preview').classList.add('hidden');
+      renderAdminView();
+      showToast(`+${earned} pts ajoutés à ${client.name} (${client.clientCode} / +${client.phone})`);
+    }
+
+    function daysSince(dateStr) {
+      if (!dateStr) return 999;
+      const d = new Date(dateStr + 'T00:00:00');
+      return Math.floor((new Date() - d) / (1000 * 60 * 60 * 24));
+    }
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function saveDb(db) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function getInitials(name) {
+      return (name || 'AD').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    }
+
+    function renderAdminAvatar(admin) {
+      const rightBox = document.getElementById('admin-header-right');
+      if (!admin) {
+        rightBox.classList.add('hidden');
+        rightBox.classList.remove('flex');
+        return;
+      }
+      rightBox.classList.remove('hidden');
+      rightBox.classList.add('flex');
+
+      const initials = getInitials(admin.name);
+      document.getElementById('admin-avatar-initials').textContent = initials;
+      document.getElementById('banner-admin-avatar-initials').textContent = initials;
+
+      ['admin-avatar-img', 'banner-admin-avatar-img'].forEach(id => {
+        const img = document.getElementById(id);
+        if (admin.avatar) {
+          img.src = admin.avatar;
+          img.classList.remove('hidden');
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+        }
+      });
+    }
+
+    function handleAdminAvatarUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file || !currentAdmin) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const db = loadDb();
+        const adm = (db.admins || []).find(a => a.id === currentAdmin.id);
+        if (!adm) return;
+        adm.avatar = reader.result;
+        currentAdmin.avatar = reader.result;
+        saveDb(db);
+        renderAdminAvatar(adm);
+        showToast('Photo de profil admin mise à jour !');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-2xl text-sm font-medium border ${
+        isError ? 'bg-[#0B252F] border-[#E6D7C3] text-[#E6D7C3]' : 'bg-[#184A5B] border-[#C99A66] text-white'
+      }`;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+    }
+
+    function setAdminAuthTab(tab) {
+      document.getElementById('form-admin-login').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('form-admin-create').classList.toggle('hidden', tab !== 'create');
+      document.getElementById('atab-auth-login').className = tab === 'login'
+        ? 'py-2 rounded-lg text-xs font-bold carrazeda-btn'
+        : 'py-2 rounded-lg text-xs font-bold text-[#C9BFAE]';
+      document.getElementById('atab-auth-create').className = tab === 'create'
+        ? 'py-2 rounded-lg text-xs font-bold carrazeda-btn'
+        : 'py-2 rounded-lg text-xs font-bold text-[#C9BFAE]';
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const db = loadDb();
+      if (!db) return showToast('Base non initialisée : ouvrez client.html une fois.', true);
+
+      const phone = normalizeMoroccoPhone(document.getElementById('admin-login-phone').value);
+      const pin = document.getElementById('admin-login-pin').value.trim();
+      const adm = (db.admins || []).find(a => a.phone === phone && a.pin === pin);
+
+      if (!adm) return showToast('Identifiants admin incorrects.', true);
+      if (adm.status === 'pending') return showToast('Compte en attente d’approbation par le propriétaire.', true);
+      if (adm.status === 'rejected') return showToast('Demande de compte admin refusée.', true);
+
+      currentAdmin = adm;
+      renderAdminView();
+      consumeUrlScanParam();
+      showToast(`Bienvenue ${adm.name}`);
+    }
+
+    function quickOwnerLogin() {
+      const db = loadDb();
+      if (!db) return showToast('Ouvrez client.html une fois pour initialiser les données.', true);
+      const owner = db.admins.find(a => a.role === 'super_admin');
+      if (!owner) return;
+      currentAdmin = owner;
+      renderAdminView();
+      consumeUrlScanParam();
+      showToast('Connecté en tant que Propriétaire');
+    }
+
+    function handleAdminCreateAccount(e) {
+      e.preventDefault();
+      const db = loadDb();
+      if (!db) return showToast('Ouvrez client.html une fois pour initialiser la base.', true);
+
+      const name = document.getElementById('admin-reg-name').value.trim();
+      const phone = normalizeMoroccoPhone(document.getElementById('admin-reg-phone').value);
+      const pin = document.getElementById('admin-reg-pin').value.trim();
+
+      if (!phone) return showToast('Numéro invalide.', true);
+      if (!/^\d{4}$/.test(pin)) return showToast('Le PIN doit contenir 4 chiffres.', true);
+      if (db.admins.some(a => a.phone === phone)) return showToast('Ce numéro existe déjà dans les comptes admin.', true);
+
+      db.admins.push({
+        id: 'adm_' + Date.now(), name, phone, pin, role: 'staff_admin', status: 'pending', avatar: null
+      });
+      saveDb(db);
+      e.target.reset();
+      setAdminAuthTab('login');
+      showToast('Compte créé en statut "En attente". Le propriétaire doit l’approuver.');
+    }
+
+    function logoutAdmin() {
+      stopCameraScanner();
+      currentAdmin = null;
+      renderAdminView();
+    }
+
+    function renderAdminView() {
+      const db = loadDb();
+      const freshAdmin = currentAdmin && db ? (db.admins || []).find(a => a.id === currentAdmin.id) || currentAdmin : null;
+      currentAdmin = freshAdmin;
+      renderAdminAvatar(currentAdmin);
+
+      const auth = document.getElementById('admin-auth');
+      const dash = document.getElementById('admin-dashboard');
+
+      if (!currentAdmin || !db) {
+        auth.classList.remove('hidden');
+        dash.classList.add('hidden');
+        return;
+      }
+
+      auth.classList.add('hidden');
+      dash.classList.remove('hidden');
+
+      document.getElementById('active-admin-label').textContent =
+        `${currentAdmin.name} • ${currentAdmin.role === 'super_admin' ? 'Propriétaire' : 'Admin Approuvé'}`;
+
+      const pendingAdmins = (db.admins || []).filter(a => a.status === 'pending');
+      const pBadge = document.getElementById('pending-admins-badge');
+      if (pendingAdmins.length) {
+        pBadge.textContent = `${pendingAdmins.length} compte(s) admin en attente`;
+        pBadge.classList.remove('hidden');
+      } else {
+        pBadge.classList.add('hidden');
+      }
+
+      document.getElementById('toggle-happy-hour').checked = !!db.happyHour;
+      document.getElementById('toggle-spin').checked = !!db.spinEnabled;
+
+      const totalPts = db.clients.reduce((s, c) => s + c.points, 0);
+      const inactive7d = db.clients.filter(c => daysSince(c.lastVisit) >= 7);
+      const pendingPins = (db.pinRequests || []).filter(r => r.status === 'pending');
+
+      document.getElementById('kpi-clients').textContent = db.clients.length;
+      document.getElementById('kpi-points').textContent = totalPts;
+      document.getElementById('kpi-inactive-7d').textContent = inactive7d.length;
+      document.getElementById('kpi-pin-requests').textContent = pendingPins.length;
+
+      previewMatchedClient();
+      inspectTicketCode();
+      renderInactiveAlerts(db, inactive7d);
+      renderPinRequests(db, pendingPins);
+      renderAdminTickets(db.tickets.filter(t => t.status === 'pending'));
+      renderLoyalLeaderboard(db.clients);
+      renderAdminClients(db);
+      renderAdminAccounts(db);
+      renderAdminMenuEditor(db);
+    }
+
+    function buildClientLink(client) {
+      const base = window.location.href.replace(/[^/]*$/, '') + CLIENT_PORTAL_FILENAME;
+      return `${base}?client=${encodeURIComponent(client.phone)}`;
+    }
+
+    function buildExcitingWhatsAppMsg(db, client, isInactive = false) {
+      const link = buildClientLink(client);
+      const bestDrink = [...db.menu].filter(m => m.pts <= client.points).sort((a, b) => b.pts - a.pts)[0];
+      const nextDrink = [...db.menu].filter(m => m.pts > client.points).sort((a, b) => a.pts - b.pts)[0];
+
+      let perk = '';
+      if (bestDrink) perk = `B les ${client.points} pts dyalek daba t9dr takhd *${bestDrink.name}* (${bestDrink.pts} pts) !`;
+      else if (nextDrink) perk = `Ba9i lik ghir *${nextDrink.pts - client.points} pts* o takhd *${nextDrink.name}* (${nextDrink.pts} pts) !`;
+
+      const head = isInactive
+        ? `Salam ${client.name} ! Twa7chnak f *Carrazeda Coffee Club*`
+        : `Salam ${client.name} ! *Carrazeda Coffee Club* kiyfkrek b solde dyalek`;
+
+      return `${head}\nCode Client: *${client.clientCode}* • Solde: *${client.points} points*.\n${perk}\nDkhl l'espace client dyalek mn hna:\n${link}`;
+    }
+
+    function openClientWhatsApp(clientId, isInactive = false) {
+      const db = loadDb();
+      const client = db.clients.find(c => c.id === clientId);
+      if (!client) return;
+      const text = encodeURIComponent(buildExcitingWhatsAppMsg(db, client, isInactive));
+      window.open(`https://wa.me/${client.phone}?text=${text}`, '_blank');
+    }
+
+    function renderInactiveAlerts(db, inactive7d) {
+      const box = document.getElementById('inactive-alert-box');
+      const list = document.getElementById('inactive-clients-list');
+      if (!inactive7d.length) return box.classList.add('hidden');
+      box.classList.remove('hidden');
+      list.innerHTML = '';
+
+      inactive7d.forEach(c => {
+        const d = daysSince(c.lastVisit);
+        const div = document.createElement('div');
+        div.className = 'p-3 rounded-xl carrazeda-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+        div.innerHTML = `
+          <div class="text-xs">
+            <strong class="text-white">${c.name}</strong>
+            <span class="text-[#C99A66] font-mono font-bold ml-1.5">Code: ${c.clientCode}</span>
+            <span class="text-[#C9BFAE] ml-1.5">(+${c.phone})</span>
+            <span class="text-[#C99A66] font-semibold ml-2">• Absent depuis ${d} j (${c.points} pts)</span>
+          </div>
+          <button onclick="openClientWhatsApp('${c.id}', true)" class="px-3 py-1.5 rounded-lg text-xs font-bold carrazeda-btn">
+            Relancer WhatsApp (+Lien)
+          </button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function renderPinRequests(db, pendingPins) {
+      const section = document.getElementById('pin-requests-section');
+      const list = document.getElementById('pin-requests-list');
+      if (!pendingPins.length) return section.classList.add('hidden');
+      section.classList.remove('hidden');
+      list.innerHTML = '';
+
+      pendingPins.forEach(req => {
+        const div = document.createElement('div');
+        div.className = 'p-3 rounded-xl carrazeda-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+        div.innerHTML = `
+          <div class="text-xs">
+            <strong class="text-white">${req.name}</strong> <span class="text-[#C9BFAE]">(+${req.phone})</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="reset-pin-${req.id}" maxlength="4" pattern="\\d{4}" placeholder="PIN (4)"
+              class="w-28 px-2.5 py-1.5 rounded-lg bg-[#184A5B] border border-[#C99A66]/40 text-xs text-white font-mono" />
+            <button onclick="resolvePinRequest('${req.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold carrazeda-btn">
+              Valider PIN
+            </button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function resolvePinRequest(reqId) {
+      const db = loadDb();
+      const req = db.pinRequests.find(r => r.id === reqId);
+      const newPin = (document.getElementById(`reset-pin-${reqId}`).value || '').trim();
+      if (!/^\d{4}$/.test(newPin)) return showToast('PIN sur 4 chiffres requis.', true);
+
+      const client = db.clients.find(c => c.id === req.clientId);
+      if (client) {
+        client.pin = newPin;
+        client.notifications.unshift({ id: 'n_' + Date.now(), text: `Nouveau code PIN : ${newPin}`, date: 'À l’instant' });
+      }
+      req.status = 'done';
+      saveDb(db);
+      renderAdminView();
+      const wa = encodeURIComponent(`Bonjour ${req.name}, votre nouveau code PIN Carrazeda Club est : ${newPin}`);
+      window.open(`https://wa.me/${req.phone}?text=${wa}`, '_blank');
+    }
+
+    function setAdminTab(tab) {
+      ['validate', 'clients', 'team', 'settings'].forEach(t => {
+        document.getElementById(`apanel-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`atab-${t}`).className = t === tab
+          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold carrazeda-btn whitespace-nowrap'
+          : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#184A5B] text-[#E6D7C3] border border-[#C99A66]/30 whitespace-nowrap';
+      });
+    }
+
+    function renderAdminTickets(pendingTickets) {
+      const box = document.getElementById('admin-active-tickets');
+      box.innerHTML = '';
+      if (!pendingTickets.length) {
+        box.innerHTML = '<p class="text-xs text-[#C9BFAE]">Aucun ticket en attente.</p>';
+        return;
+      }
+      pendingTickets.forEach(t => {
+        const pCode = t.itemCode || (t.itemId ? t.itemId.toUpperCase() : 'PROD');
+        const div = document.createElement('div');
+        div.className = 'p-3 rounded-xl carrazeda-surface flex items-center justify-between gap-2 text-xs';
+        div.innerHTML = `
+          <div>
+            <span class="font-mono font-bold text-[#C99A66]">${t.code}</span>
+            <span class="font-mono font-bold text-[#E6D7C3] ml-1.5">[${pCode}]</span>
+            <span class="text-white ml-1">${t.itemName}</span>
+            <p class="text-[11px] text-[#C9BFAE] mt-0.5">${t.clientName} • Code: ${t.clientCode || '---'}</p>
+          </div>
+          <div class="text-right">
+            <span class="font-bold text-[#C99A66] block">-${t.ptsCost} pts</span>
+            <button type="button" onclick="inspectTicketCode('${t.code}')" class="text-[10px] text-[#E6D7C3] underline mt-0.5">Sélectionner</button>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function validateRedemptionTicket() {
+      const db = loadDb();
+      const code = extractTicketCode(document.getElementById('admin-qr-input').value);
+      const fb = document.getElementById('admin-validation-feedback');
+      const ticket = db.tickets.find(t => t.code.toUpperCase() === code && t.status === 'pending');
+
+      if (!ticket) {
+        fb.className = 'p-3 rounded-xl text-xs carrazeda-surface border-[#C99A66] text-[#E6D7C3]';
+        fb.textContent = 'Ticket introuvable ou déjà validé.';
+        return fb.classList.remove('hidden');
+      }
+      const client = db.clients.find(c => c.id === ticket.clientId);
+      if (!client || client.points < ticket.ptsCost) {
+        fb.className = 'p-3 rounded-xl text-xs carrazeda-surface border-[#C99A66] text-[#E6D7C3]';
+        fb.textContent = 'Solde insuffisant.';
+        return fb.classList.remove('hidden');
+      }
+
+      const pCode = ticket.itemCode || (ticket.itemId ? ticket.itemId.toUpperCase() : 'PROD');
+      client.points -= ticket.ptsCost;
+      ticket.status = 'validated';
+      client.notifications.unshift({ id: 'n_' + Date.now(), text: `Échange validé [${pCode}] : ${ticket.itemName} (-${ticket.ptsCost} pts).`, date: 'À l’instant' });
+      saveDb(db);
+      document.getElementById('admin-qr-input').value = '';
+      document.getElementById('scanned-ticket-details').classList.add('hidden');
+      fb.className = 'p-3 rounded-xl text-xs bg-[#0B252F] border border-[#C99A66] text-white';
+      fb.textContent = `Validé ! [${pCode}] ${ticket.itemName} pour ${client.name} (-${ticket.ptsCost} pts).`;
+      fb.classList.remove('hidden');
+      renderAdminView();
+    }
+
+    function renderLoyalLeaderboard(clients) {
+      const box = document.getElementById('loyal-leaderboard');
+      box.innerHTML = '';
+      const labels = ['#1 Fidèle', '#2 Fidèle', '#3 Fidèle'];
+      [...clients].sort((a, b) => b.points - a.points).slice(0, 3).forEach((c, i) => {
+        const div = document.createElement('div');
+        div.className = 'p-3.5 rounded-xl carrazeda-surface border-[#C99A66]/40 flex items-center justify-between';
+        div.innerHTML = `
+          <div>
+            <span class="text-[11px] font-bold text-[#C99A66]">${labels[i]}</span>
+            <p class="font-bold text-sm text-white mt-0.5">${c.name}</p>
+            <p class="text-[11px] font-mono text-[#C9BFAE]">Code: ${c.clientCode} • +${c.phone}</p>
+          </div>
+          <span class="text-base font-extrabold text-[#E6D7C3]">${c.points} pts</span>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function renderAdminClients(db) {
+      const currentDb = db || loadDb();
+      if (!currentDb) return;
+      const q = (document.getElementById('client-search')?.value || '').toLowerCase().trim();
+      const tbody = document.getElementById('admin-clients-tbody');
+      tbody.innerHTML = '';
+
+      const ranked = [...currentDb.clients].sort((a, b) => b.points - a.points);
+      ranked
+        .filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q) || String(c.clientCode || '').includes(q))
+        .forEach(c => {
+          const rank = ranked.findIndex(item => item.id === c.id) + 1;
+          const d = daysSince(c.lastVisit);
+          const isInactive = d >= 7;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-2.5 px-2 font-semibold text-white"><span class="text-xs font-mono text-[#C99A66] mr-1.5">#${rank}</span>${c.name}</td>
+            <td class="py-2.5 px-2 font-mono text-xs"><span class="text-[#C99A66] font-bold mr-1.5">Code: ${c.clientCode}</span><span class="text-[#C9BFAE]">+${c.phone}</span></td>
+            <td class="py-2.5 px-2 font-bold text-[#C99A66]">${c.points} pts</td>
+            <td class="py-2.5 px-2 text-xs ${isInactive ? 'text-[#E6D7C3] font-bold' : 'text-[#C9BFAE]'}">${c.lastVisit} ${isInactive ? `(${d}j)` : ''}</td>
+            <td class="py-2.5 px-2 text-right">
+              <button onclick="openClientWhatsApp('${c.id}', ${isInactive})" class="px-2.5 py-1 rounded-lg text-xs font-bold carrazeda-btn">
+                WhatsApp
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+    }
+
+    function renderAdminAccounts(db) {
+      const box = document.getElementById('admin-accounts-list');
+      box.innerHTML = '';
+      const isOwner = currentAdmin && currentAdmin.role === 'super_admin';
+
+      (db.admins || []).forEach(adm => {
+        const statusBadge =
+          adm.status === 'approved'
+            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#C99A66]/20 text-[#E6D7C3] border border-[#C99A66]/40">Approuvé</span>'
+            : adm.status === 'pending'
+            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#184A5B] text-[#C99A66] border border-[#C99A66]">En attente</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0B252F] text-[#C9BFAE] border border-[#C9BFAE]/30">Refusé</span>';
+
+        const row = document.createElement('div');
+        row.className = 'p-3.5 rounded-xl carrazeda-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="pdp-circle w-11 h-11 border border-[#C99A66]/60 bg-[#184A5B]">
+              ${adm.avatar
+                ? `<img src="${adm.avatar}" alt="${adm.name}" class="pdp-img" />`
+                : `<span class="text-xs font-extrabold text-[#E6D7C3] leading-none">${getInitials(adm.name)}</span>`}
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <strong class="text-sm text-white">${adm.name}</strong>
+                ${statusBadge}
+              </div>
+              <p class="text-xs text-[#C9BFAE] mt-0.5">+${adm.phone} • ${adm.role === 'super_admin' ? 'Propriétaire' : 'Staff Admin'}</p>
+            </div>
+          </div>
+          ${
+            isOwner && adm.role !== 'super_admin'
+              ? `<div class="flex gap-2">
+                   <button onclick="setAdminAccountStatus('${adm.id}', 'approved')" class="px-3 py-1.5 rounded-lg text-xs font-bold carrazeda-btn">Approuver</button>
+                   <button onclick="setAdminAccountStatus('${adm.id}', 'rejected')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#184A5B] text-[#E6D7C3] border border-[#C9BFAE]/30">Refuser</button>
+                 </div>`
+              : `<span class="text-[11px] text-[#C9BFAE]/70">${adm.role === 'super_admin' ? 'Compte Principal' : 'Approbation réservée au propriétaire'}</span>`
+          }
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function setAdminAccountStatus(adminId, status) {
+      if (!currentAdmin || currentAdmin.role !== 'super_admin') {
+        return showToast('Seul le propriétaire peut approuver ou refuser un compte admin.', true);
+      }
+      const db = loadDb();
+      const target = db.admins.find(a => a.id === adminId);
+      if (!target) return;
+      target.status = status;
+      saveDb(db);
+      renderAdminView();
+      showToast(`Compte ${target.name} : ${status === 'approved' ? 'Approuvé' : 'Refusé'}`);
+    }
+
+    function toggleSetting(key) {
+      const db = loadDb();
+      db[key] = !db[key];
+      saveDb(db);
+      showToast('Paramètre sauvegardé.');
+    }
+
+    function renderAdminMenuEditor(db) {
+      const box = document.getElementById('admin-menu-editor');
+      box.innerHTML = '';
+      db.menu.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'p-2.5 rounded-xl carrazeda-surface flex items-center justify-between gap-2 text-xs';
+        div.innerHTML = `
+          <div class="truncate">
+            <p class="font-semibold text-white truncate"><span class="font-mono text-[#C99A66] mr-1">[${item.id.toUpperCase()}]</span>${item.name}</p>
+            <p class="text-[10px] text-[#C9BFAE]">${item.priceDh} DH</p>
+          </div>
+          <div class="flex items-center gap-1">
+            <input type="number" id="pts-${item.id}" value="${item.pts}" min="1"
+              class="w-16 px-2 py-1 rounded-lg bg-[#184A5B] border border-[#C99A66]/35 text-[#E6D7C3] font-bold text-right" />
+            <button onclick="updateItemPoints('${item.id}')" class="px-2 py-1 rounded-lg carrazeda-btn font-bold">OK</button>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function updateItemPoints(itemId) {
+      const db = loadDb();
+      const val = parseInt(document.getElementById(`pts-${itemId}`).value, 10);
+      if (!val || val <= 0) return showToast('Points invalides.', true);
+      const item = db.menu.find(m => m.id === itemId);
+      if (!item) return;
+      item.pts = val;
+      saveDb(db);
+      showToast(`${item.name} → ${val} pts`);
+    }
+
+    renderAdminView();
+    consumeUrlScanParam();
+  </script>
+</body>
+</html>

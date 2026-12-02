@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carrazeda Coffee Club — Espace Client</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --primary-deep: #184A5B;
+      --primary-dark: #103542;
+      --primary-darker: #0B252F;
+      --accent-warm: #C99A66;
+      --accent-warm-dark: #A67B4B;
+      --recall-sage: #C9BFAE;
+      --recall-cream: #E6D7C3;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--primary-darker);
+      color: var(--recall-cream);
+    }
+
+    .carrazeda-card {
+      background: linear-gradient(155deg, var(--primary-deep) 0%, var(--primary-dark) 100%);
+      border: 1px solid rgba(201, 154, 102, 0.35);
+    }
+
+    .carrazeda-surface {
+      background-color: var(--primary-darker);
+      border: 1px solid rgba(201, 191, 174, 0.22);
+    }
+
+    .carrazeda-btn {
+      background: linear-gradient(135deg, var(--accent-warm) 0%, var(--accent-warm-dark) 100%);
+      color: var(--primary-darker);
+    }
+
+    .carrazeda-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .wheel-container {
+      transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    }
+
+    .pdp-circle {
+      border-radius: 9999px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pdp-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 bg-[#0B252F]/95 backdrop-blur border-b border-[#C99A66]/30 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="pdp-circle w-12 h-12 border-2 border-[#C99A66] shadow-lg bg-[#144858]">
+          <img src="carrazeda logo_Plan de travail 1_2.png" alt="Logo Carrazeda" class="pdp-img"
+            onerror="this.style.display='none'; document.getElementById('client-logo-svg').classList.remove('hidden');" />
+          <svg id="client-logo-svg" viewBox="0 0 400 400" class="hidden w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="200" cy="200" r="196" fill="#144858" />
+            <path d="M192 92 C142 92, 106 138, 106 196 C106 244, 134 274, 172 274 C202 274, 224 252, 238 226"
+              fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" />
+            <path d="M248 82 L186 286 M206 94 C252 90, 286 108, 286 136 C286 164, 246 184, 194 186 L292 246"
+              fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="200" y="342" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif"
+              font-size="25" font-weight="500" letter-spacing="8">CARRAZEDA</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg tracking-wide text-[#E6D7C3]">
+            CARRAZEDA <span class="text-[#C99A66]">CLUB</span>
+          </h1>
+          <p class="text-[11px] text-[#C9BFAE]/80">1 DH = 1 Point • Règle Tout-ou-Rien</p>
+        </div>
+      </div>
+
+      <!-- Only visible once client is logged into their account -->
+      <div id="client-header-profile" class="hidden items-center gap-2.5">
+        <div class="text-right hidden sm:block">
+          <p id="header-client-name" class="text-xs font-bold text-white leading-tight"></p>
+          <p id="header-client-code" class="text-[10px] font-mono text-[#C99A66]"></p>
+        </div>
+        <label class="cursor-pointer pdp-circle w-11 h-11 border-2 border-[#C99A66] bg-[#184A5B]" title="Changer ma photo de profil">
+          <img id="client-avatar-img" src="" alt="Profil Client" class="hidden pdp-img" />
+          <span id="client-avatar-initials" class="text-xs font-extrabold text-[#E6D7C3] leading-none">CL</span>
+          <input type="file" id="client-avatar-input" accept="image/*" onchange="handleClientAvatarUpload(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#184A5B] border border-[#C99A66] text-[#E6D7C3] px-4 py-3 rounded-xl shadow-2xl text-sm font-medium"></div>
+
+  <!-- Main -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6">
+
+    <!-- Auth Card -->
+    <div id="client-auth" class="max-w-md mx-auto carrazeda-card rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="text-center space-y-1">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-[#0B252F]/70 text-[#E6D7C3] border border-[#C9BFAE]/25">
+          Bienvenue chez Carrazeda
+        </span>
+        <h2 class="text-2xl font-extrabold text-white pt-1">Votre Carte Fidélité</h2>
+        <p class="text-xs text-[#C9BFAE]">Connectez-vous avec votre numéro & PIN ou créez votre compte.</p>
+      </div>
+
+      <!-- Country Selector -->
+      <div class="carrazeda-surface p-3 rounded-xl space-y-1.5">
+        <label class="block text-xs font-semibold text-[#C9BFAE]">Pays</label>
+        <select id="country-select" onchange="onCountryChange()"
+          class="w-full px-3 py-2 rounded-lg bg-[#184A5B] border border-[#C99A66]/35 text-xs sm:text-sm text-[#E6D7C3] focus:outline-none focus:border-[#C99A66]">
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 carrazeda-surface p-1 rounded-xl">
+        <button onclick="setAuthTab('login')" id="tab-login"
+          class="py-2 rounded-lg text-xs font-bold carrazeda-btn">Connexion</button>
+        <button onclick="setAuthTab('register')" id="tab-register"
+          class="py-2 rounded-lg text-xs font-bold text-[#C9BFAE]">Créer un compte</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs text-[#C9BFAE] mb-1">Numéro de téléphone</label>
+          <div class="flex items-center gap-2">
+            <span id="login-dial-badge" class="px-3 py-2.5 rounded-xl bg-[#0B252F] border border-[#C99A66]/35 text-xs font-mono font-bold text-[#C99A66]">+212</span>
+            <input type="tel" id="login-phone" required placeholder="0608331179"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0B252F] border border-[#C9BFAE]/25 text-sm text-white font-mono focus:outline-none focus:border-[#C99A66]" />
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs text-[#C9BFAE]">Code PIN personnel (4 chiffres)</label>
+            <button type="button" onclick="openForgotPinModal()" class="text-[11px] text-[#C99A66] hover:underline font-semibold">
+              Code PIN oublié ?
+            </button>
+          </div>
+          <input type="password" id="login-pin" required maxlength="4" pattern="\d{4}" placeholder="••••"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B252F] border border-[#C9BFAE]/25 text-sm text-white tracking-widest focus:outline-none focus:border-[#C99A66]" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl font-bold text-sm carrazeda-btn shadow-lg">
+          Accéder à mon compte
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
+        <div>
+          <label class="block text-xs text-[#C9BFAE] mb-1">Prénom & Nom</label>
+          <input type="text" id="reg-name" required placeholder="Ex: Mehdi Alaoui"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B252F] border border-[#C9BFAE]/25 text-sm text-white focus:outline-none focus:border-[#C99A66]" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#C9BFAE] mb-1">Numéro de téléphone</label>
+          <div class="flex items-center gap-2">
+            <span id="reg-dial-badge" class="px-3 py-2.5 rounded-xl bg-[#0B252F] border border-[#C99A66]/35 text-xs font-mono font-bold text-[#C99A66]">+212</span>
+            <input type="tel" id="reg-phone" required placeholder="0608331179"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0B252F] border border-[#C9BFAE]/25 text-sm text-white font-mono focus:outline-none focus:border-[#C99A66]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-[#C9BFAE] mb-1">Choisir votre Code PIN secret (4 chiffres)</label>
+          <input type="password" id="reg-pin" required maxlength="4" pattern="\d{4}" placeholder="Ex: 1234"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B252F] border border-[#C9BFAE]/25 text-sm text-white tracking-widest focus:outline-none focus:border-[#C99A66]" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl font-bold text-sm carrazeda-btn shadow-lg">
+          Créer mon compte (+20 pts bienvenue)
+        </button>
+      </form>
+
+      <!-- Quick Demo Login -->
+      <div class="pt-3 border-t border-[#C9BFAE]/20">
+        <p class="text-[11px] text-[#C9BFAE]/80 text-center mb-2">Test rapide (comptes démo)</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="quickDemoLogin('MA', '0661112233', '1111')" class="py-2 px-3 rounded-lg bg-[#0B252F]/80 hover:bg-[#0B252F] border border-[#C99A66]/30 text-xs text-[#E6D7C3]">
+            Youssef (145 pts)
+          </button>
+          <button onclick="quickDemoLogin('MA', '0662223344', '2222')" class="py-2 px-3 rounded-lg bg-[#0B252F]/80 hover:bg-[#0B252F] border border-[#C99A66]/30 text-xs text-[#E6D7C3]">
+            Sara (290 pts)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Client Dashboard -->
+    <div id="client-dashboard" class="hidden space-y-6">
+      <div class="carrazeda-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <label class="cursor-pointer pdp-circle w-14 h-14 border-2 border-[#C99A66] bg-[#0B252F]" title="Modifier ma photo">
+            <img id="card-client-avatar-img" src="" alt="Photo Client" class="hidden pdp-img" />
+            <span id="card-client-avatar-initials" class="text-base font-extrabold text-[#E6D7C3] leading-none">CL</span>
+            <input type="file" accept="image/*" onchange="handleClientAvatarUpload(event)" class="hidden" />
+          </label>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="client-greeting" class="text-xl sm:text-2xl font-extrabold text-white">Bonjour</h2>
+              <span id="happy-hour-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#C99A66]/25 text-[#E6D7C3] border border-[#C99A66]">
+                Happy Hour x2 Actif
+              </span>
+            </div>
+            <p id="client-phone-display" class="text-xs text-[#C9BFAE] mt-0.5"></p>
+            <p class="text-xs text-[#E6D7C3] mt-1">
+              Code Client : <strong id="client-unique-code" class="font-mono text-[#C99A66] tracking-wider"></strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="carrazeda-surface border-[#C99A66]/50 rounded-2xl px-5 py-3 text-right">
+            <p class="text-[11px] uppercase tracking-wider text-[#C9BFAE]">Solde Actuel</p>
+            <p id="client-points-balance" class="text-2xl sm:text-3xl font-extrabold text-[#C99A66]">0 pts</p>
+          </div>
+          <button onclick="logoutClient()" class="px-3 py-2 rounded-xl text-xs bg-[#0B252F] text-[#E6D7C3] border border-[#C99A66]/35 hover:border-[#C99A66]">
+            Déconnexion
+          </button>
+        </div>
+      </div>
+
+      <!-- Client Tabs -->
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button onclick="setClientTab('actions')" id="ctab-actions" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold carrazeda-btn whitespace-nowrap">
+          Ma Carte & Menu
+        </button>
+        <button onclick="setClientTab('spin')" id="ctab-spin" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#184A5B] text-[#E6D7C3] border border-[#C99A66]/30 whitespace-nowrap">
+          Roue de la Chance
+        </button>
+        <button onclick="setClientTab('notifs')" id="ctab-notifs" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#184A5B] text-[#E6D7C3] border border-[#C99A66]/30 whitespace-nowrap">
+          Notifications & Coupons (<span id="notif-count">0</span>)
+        </button>
+      </div>
+
+      <!-- Tab 1 -->
+      <div id="cpanel-actions" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-6">
+          <div class="carrazeda-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base text-white">Cumul de points à la caisse</h3>
+              <span class="text-xs font-semibold text-[#C99A66]">1 DH = 1 pt</span>
+            </div>
+            <div class="carrazeda-surface p-4 rounded-xl border-[#C99A66]/45 space-y-1.5">
+              <p class="text-[11px] uppercase tracking-wider text-[#C9BFAE]">Votre Code Client</p>
+              <p id="card-client-code" class="text-2xl font-extrabold font-mono text-[#C99A66] tracking-widest"></p>
+              <p id="card-client-linked-phone" class="text-xs font-mono text-[#E6D7C3]"></p>
+            </div>
+            <p class="text-xs text-[#C9BFAE] leading-relaxed">
+              Donnez votre <strong class="text-white">Code Client</strong> ou votre <strong class="text-white">numéro de téléphone</strong> à la caisse : l'admin ajoute vos points directement sur votre compte.
+            </p>
+          </div>
+
+          <div id="qr-ticket-box" class="hidden carrazeda-card rounded-2xl p-5 border-[#C99A66] space-y-3 text-center">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#C99A66]/20 text-[#E6D7C3]">
+              Ticket Prêt à Scanner
+            </span>
+            <h4 id="ticket-item-name" class="font-bold text-lg text-white"></h4>
+            <p id="ticket-item-code" class="text-xs font-mono text-[#E6D7C3]"></p>
+            <p id="ticket-item-cost" class="text-xs text-[#C99A66] font-semibold"></p>
+            <div class="flex justify-center py-2">
+              <div id="qrcode-canvas" class="bg-white p-3 rounded-xl"></div>
+            </div>
+            <p class="text-xs text-[#C9BFAE]">Code échange : <strong id="ticket-code-text" class="text-[#E6D7C3] font-mono"></strong></p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 carrazeda-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h3 class="font-bold text-base text-white">Utiliser mes points (Menu Tout-ou-Rien)</h3>
+            <p class="text-xs text-[#C9BFAE]">
+              Si vous avez assez de points, un QR code s'affiche pour 100% points. Sinon, on vous indique combien il manque.
+            </p>
+          </div>
+          <div id="menu-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2 -->
+      <div id="cpanel-spin" class="hidden carrazeda-card rounded-2xl p-6 max-w-xl mx-auto text-center space-y-5">
+        <div>
+          <h3 class="text-xl font-extrabold text-white">Roue de la Chance Carrazeda</h3>
+          <p class="text-xs text-[#C9BFAE] mt-1">Tentez de gagner une boisson gratuite, une réduction, des points bonus ou retentez plus tard !</p>
+        </div>
+
+        <div class="relative w-64 h-64 mx-auto flex items-center justify-center">
+          <div class="absolute -top-3 z-20 text-2xl text-[#C99A66]">▼</div>
+          <div id="spin-wheel" class="wheel-container w-full h-full rounded-full border-4 border-[#C99A66] shadow-2xl flex items-center justify-center relative overflow-hidden"
+            style="background: conic-gradient(#C99A66 0deg 60deg, #184A5B 60deg 120deg, #A67B4B 120deg 180deg, #0B252F 180deg 240deg, #C99A66 240deg 300deg, #103542 300deg 360deg);">
+            <div class="w-14 h-14 rounded-full bg-[#0B252F] border-2 border-[#C99A66] z-10 flex items-center justify-center text-xs font-extrabold text-[#E6D7C3]">
+              SPIN
+            </div>
+          </div>
+        </div>
+
+        <div id="spin-result-box" class="hidden p-3.5 rounded-xl carrazeda-surface text-sm font-semibold text-[#E6D7C3]"></div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="btn-spin" onclick="playSpin(false)" class="px-6 py-2.5 rounded-xl font-bold text-sm carrazeda-btn">
+            Tourner la roue
+          </button>
+          <button onclick="playSpin(true)" class="px-4 py-2.5 rounded-xl font-semibold text-xs bg-[#0B252F] text-[#E6D7C3] border border-[#C99A66]/35">
+            Mode Test illimité
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 3 -->
+      <div id="cpanel-notifs" class="hidden carrazeda-card rounded-2xl p-5 space-y-4">
+        <h3 class="font-bold text-base text-white">Notifications & Réductions</h3>
+        <div id="client-notifs-list" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Forgot PIN Modal -->
+  <div id="forgot-pin-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="carrazeda-card rounded-2xl p-6 max-w-sm w-full space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">Code PIN oublié</h3>
+        <button onclick="closeForgotPinModal()" class="text-[#C9BFAE] hover:text-white text-sm">✕</button>
+      </div>
+      <p class="text-xs text-[#C9BFAE]">
+        Entrez votre numéro de téléphone inscrit pour envoyer une demande au gérant.
+      </p>
+      <form onsubmit="submitForgotPinRequest(event)" class="space-y-3">
+        <input type="tel" id="forgot-pin-phone" required placeholder="0608331179"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B252F] border border-[#C9BFAE]/25 text-white text-sm font-mono" />
+        <button type="submit" class="w-full py-2.5 rounded-xl font-bold text-sm carrazeda-btn">
+          Envoyer la demande
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'carrazeda_shared_db_v1';
+
+    const COUNTRIES = [
+      { code: 'MA', name: 'Maroc', dial: '212', label: '+212', nationalLen: 10, placeholder: '0608331179' },
+      { code: 'FR', name: 'France', dial: '33', label: '+33', nationalLen: 10, placeholder: '0612345678' },
+      { code: 'ES', name: 'Espagne', dial: '34', label: '+34', nationalLen: 9, placeholder: '612345678' },
+      { code: 'BE', name: 'Belgique', dial: '32', label: '+32', nationalLen: 10, placeholder: '0470123456' },
+      { code: 'AE', name: 'Émirats (UAE)', dial: '971', label: '+971', nationalLen: 9, placeholder: '050123456' },
+      { code: 'SA', name: 'Arabie Saoudite', dial: '966', label: '+966', nationalLen: 10, placeholder: '0501234567' },
+      { code: 'TN', name: 'Tunisie', dial: '216', label: '+216', nationalLen: 8, placeholder: '20123456' },
+      { code: 'DZ', name: 'Algérie', dial: '213', label: '+213', nationalLen: 10, placeholder: '0550123456' }
+    ];
+
+    const DEFAULT_MENU = [
+      { id: 'c1', cat: 'CAFE', name: 'Café Noir', priceDh: 7, pts: 60 },
+      { id: 'c2', cat: 'CAFE', name: 'Americano', priceDh: 9, pts: 80 },
+      { id: 'c3', cat: 'CAFE', name: 'Café au Lait', priceDh: 12, pts: 110 },
+      { id: 'c4', cat: 'CAFE', name: 'Café Latte', priceDh: 15, pts: 140 },
+      { id: 'c5', cat: 'CAFE', name: 'Cappuccino', priceDh: 16, pts: 150 },
+      { id: 'c6', cat: 'CAFE', name: 'Iced Coffee Aromatisée', priceDh: 18, pts: 175 },
+      { id: 'c7', cat: 'CAFE', name: 'Caramel Macchiato', priceDh: 18, pts: 175 },
+      { id: 'c8', cat: 'CAFE', name: 'Café Moka', priceDh: 18, pts: 175 },
+      { id: 'c9', cat: 'CAFE', name: 'Spanish Latte', priceDh: 20, pts: 195 },
+      { id: 'bc1', cat: 'BOISSONS CHAUDES', name: 'Tisanes', priceDh: 7, pts: 60 },
+      { id: 'bc2', cat: 'BOISSONS CHAUDES', name: 'Thé Chamali', priceDh: 12, pts: 105 },
+      { id: 'bc3', cat: 'BOISSONS CHAUDES', name: 'Thé maroccain', priceDh: 12, pts: 105 },
+      { id: 'bc4', cat: 'BOISSONS CHAUDES', name: 'Chocolat Chaud', priceDh: 15, pts: 145 },
+      { id: 'bc5', cat: 'BOISSONS CHAUDES', name: 'Chocolat Fondu', priceDh: 25, pts: 245 },
+      { id: 'bf1', cat: 'BOISSONS FROIDES', name: 'Iced Tea', priceDh: 12, pts: 110 },
+      { id: 'bf2', cat: 'BOISSONS FROIDES', name: 'Cocktail Tropical', priceDh: 20, pts: 195 },
+      { id: 'bf3', cat: 'BOISSONS FROIDES', name: 'Cocktail Blue Velvet', priceDh: 20, pts: 195 },
+      { id: 'bf4', cat: 'BOISSONS FROIDES', name: 'Pinacolada', priceDh: 28, pts: 285 },
+      { id: 'm1', cat: 'MOJITO', name: 'Mojito Classique', priceDh: 18, pts: 170 },
+      { id: 'm2', cat: 'MOJITO', name: 'Mojito Fruits Rouges', priceDh: 20, pts: 195 },
+      { id: 'm3', cat: 'MOJITO', name: 'Mojito Mangue', priceDh: 20, pts: 195 },
+      { id: 'm4', cat: 'MOJITO', name: 'Mojito bleu curaçao', priceDh: 20, pts: 195 },
+      { id: 'f1', cat: 'FRAPPE', name: 'Frappé Fraise', priceDh: 26, pts: 265 },
+      { id: 'f2', cat: 'FRAPPE', name: 'Frappé Vanille', priceDh: 26, pts: 265 },
+      { id: 'f3', cat: 'FRAPPE', name: 'Frappé Caramel', priceDh: 26, pts: 265 },
+      { id: 'f4', cat: 'FRAPPE', name: 'Frappé Chocolat', priceDh: 26, pts: 265 },
+      { id: 'f5', cat: 'FRAPPE', name: 'Frappé Café', priceDh: 26, pts: 265 },
+      { id: 'f6', cat: 'FRAPPE', name: 'Frappé Noisette', priceDh: 26, pts: 265 },
+      { id: 's1', cat: 'SMOOTHIES', name: 'Smoothie Fraise', priceDh: 28, pts: 285 },
+      { id: 's2', cat: 'SMOOTHIES', name: 'Smoothie Banane', priceDh: 28, pts: 285 },
+      { id: 's3', cat: 'SMOOTHIES', name: 'Smoothie Mangue', priceDh: 28, pts: 285 },
+      { id: 'j1', cat: 'JUS', name: 'Jus Orange', priceDh: 12, pts: 110 },
+      { id: 'j2', cat: 'JUS', name: 'Jus Banane', priceDh: 16, pts: 155 },
+      { id: 'j3', cat: 'JUS', name: 'Jus Avocat', priceDh: 18, pts: 180 },
+      { id: 'j4', cat: 'JUS', name: 'Jus Fraise', priceDh: 22, pts: 220 },
+      { id: 'j5', cat: 'JUS', name: 'Jus Mangue', priceDh: 24, pts: 240 },
+      { id: 'ms1', cat: 'MILKSHAKE', name: 'Milkshake Fraise', priceDh: 28, pts: 285 },
+      { id: 'ms2', cat: 'MILKSHAKE', name: 'Milkshake Caramel Macchiato', priceDh: 28, pts: 285 },
+      { id: 'ms3', cat: 'MILKSHAKE', name: 'Milkshake Café', priceDh: 28, pts: 285 },
+      { id: 'ms4', cat: 'MILKSHAKE', name: 'Milkshake Chocolat', priceDh: 28, pts: 285 },
+      { id: 'ms5', cat: 'MILKSHAKE', name: 'Milkshake Vanille', priceDh: 28, pts: 285 }
+    ];
+
+    function generateRandomNumericCode(clients) {
+      const used = new Set((clients || []).map(c => String(c.clientCode || '')));
+      let code = '';
+      do {
+        code = String(Math.floor(100000 + Math.random() * 900000));
+      } while (used.has(code));
+      return code;
+    }
+
+    function getCountryByCode(code) {
+      return COUNTRIES.find(c => c.code === code) || COUNTRIES[0];
+    }
+
+    function parseNationalPhone(rawInput, countryCode) {
+      const country = getCountryByCode(countryCode);
+      let digits = (rawInput || '').replace(/\D/g, '');
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      if (digits.startsWith(country.dial)) {
+        digits = digits.slice(country.dial.length);
+        if (country.nationalLen === 10 && digits.length === 9 && !digits.startsWith('0')) {
+          digits = '0' + digits;
+        }
+      }
+      digits = digits.slice(0, country.nationalLen);
+      if (digits.length !== country.nationalLen) {
+        return { valid: false, error: 'Numéro de téléphone incomplet ou invalide.' };
+      }
+      const withoutLeadingZero = digits.startsWith('0') ? digits.slice(1) : digits;
+      return { valid: true, nationalNumber: digits, e164: `${country.dial}${withoutLeadingZero}`, country };
+    }
+
+    function attachHardMaxLengthListeners() {
+      ['login-phone', 'reg-phone', 'forgot-pin-phone'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          const c = getCountryByCode(document.getElementById('country-select').value);
+          let clean = el.value.replace(/\D/g, '');
+          if (clean.length > c.nationalLen) clean = clean.slice(0, c.nationalLen);
+          el.value = clean;
+        });
+      });
+    }
+
+    function getInitials(name) {
+      return (name || 'CL').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    }
+
+    function renderClientAvatar(client) {
+      const headerBox = document.getElementById('client-header-profile');
+      if (!client) {
+        headerBox.classList.add('hidden');
+        headerBox.classList.remove('flex');
+        return;
+      }
+      headerBox.classList.remove('hidden');
+      headerBox.classList.add('flex');
+
+      const initials = getInitials(client.name);
+      document.getElementById('header-client-name').textContent = client.name;
+      document.getElementById('header-client-code').textContent = `Code: ${client.clientCode}`;
+      document.getElementById('client-avatar-initials').textContent = initials;
+      document.getElementById('card-client-avatar-initials').textContent = initials;
+
+      ['client-avatar-img', 'card-client-avatar-img'].forEach(id => {
+        const img = document.getElementById(id);
+        if (client.avatar) {
+          img.src = client.avatar;
+          img.classList.remove('hidden');
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+        }
+      });
+    }
+
+    function handleClientAvatarUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file || !currentClientId) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const db = loadDb();
+        const client = db.clients.find(c => c.id === currentClientId);
+        if (!client) return;
+        client.avatar = reader.result;
+        saveDb(db);
+        renderClientAvatar(client);
+        showToast('Photo de profil mise à jour !');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getDefaultDb() {
+      return {
+        happyHour: false,
+        spinEnabled: true,
+        menu: DEFAULT_MENU,
+        admins: [
+          { id: 'adm_owner', name: 'Propriétaire Carrazeda', phone: '212600000000', pin: '0000', role: 'super_admin', status: 'approved', avatar: null }
+        ],
+        clients: [
+          {
+            id: 'u1', clientCode: '741928', name: 'Youssef Benali', countryCode: 'MA', nationalNumber: '0661112233', phone: '212661112233',
+            pin: '1111', points: 145, avatar: null, lastVisit: new Date().toISOString().slice(0, 10), lastSpinDate: null,
+            notifications: [{ id: 'n1', text: 'Il ne vous manque que 5 pts pour un Cappuccino (150 pts) !', date: 'Aujourd’hui' }]
+          },
+          {
+            id: 'u2', clientCode: '592837', name: 'Sara El Idrissi', countryCode: 'MA', nationalNumber: '0662223344', phone: '212662223344',
+            pin: '2222', points: 290, avatar: null, lastVisit: '2026-11-10', lastSpinDate: null,
+            notifications: [{ id: 'n2', text: 'Coupon -15% valable sur votre prochaine commande chez Carrazeda.', date: 'Hier' }]
+          }
+        ],
+        tickets: [
+          { code: 'CRZ-4821', clientId: 'u2', clientCode: '592837', clientName: 'Sara El Idrissi', clientPhone: '212662223344', itemId: 'f1', itemCode: 'F1', itemName: 'Frappé Fraise', ptsCost: 265, status: 'pending' }
+        ],
+        pinRequests: []
+      };
+    }
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const base = getDefaultDb();
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(base));
+          return base;
+        }
+        const parsed = { ...base, ...JSON.parse(raw) };
+        let mutated = false;
+        parsed.clients = (parsed.clients || []).map(c => {
+          const validCode = /^\d{6}$/.test(String(c.clientCode || ''));
+          if (!validCode) {
+            mutated = true;
+            return { ...c, clientCode: generateRandomNumericCode(parsed.clients) };
+          }
+          return c;
+        });
+        if (mutated) localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        return parsed;
+      } catch {
+        return getDefaultDb();
+      }
+    }
+
+    function saveDb(db) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    let currentClientId = null;
+    let wheelRotation = 0;
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-2xl text-sm font-medium border ${
+        isError ? 'bg-[#0B252F] border-[#E6D7C3] text-[#E6D7C3]' : 'bg-[#184A5B] border-[#C99A66] text-white'
+      }`;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+    }
+
+    function initCountrySelect() {
+      const sel = document.getElementById('country-select');
+      sel.innerHTML = '';
+      COUNTRIES.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.code;
+        opt.textContent = `${c.name} (${c.label})`;
+        sel.appendChild(opt);
+      });
+      onCountryChange();
+    }
+
+    function onCountryChange() {
+      const c = getCountryByCode(document.getElementById('country-select').value);
+      document.getElementById('login-dial-badge').textContent = c.label;
+      document.getElementById('reg-dial-badge').textContent = c.label;
+      ['login-phone', 'reg-phone', 'forgot-pin-phone'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.maxLength = c.nationalLen;
+        el.placeholder = c.placeholder;
+        if (el.value.length > c.nationalLen) el.value = el.value.slice(0, c.nationalLen);
+      });
+    }
+
+    function setAuthTab(tab) {
+      document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('tab-login').className = tab === 'login'
+        ? 'py-2 rounded-lg text-xs font-bold carrazeda-btn'
+        : 'py-2 rounded-lg text-xs font-bold text-[#C9BFAE]';
+      document.getElementById('tab-register').className = tab === 'register'
+        ? 'py-2 rounded-lg text-xs font-bold carrazeda-btn'
+        : 'py-2 rounded-lg text-xs font-bold text-[#C9BFAE]';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const db = loadDb();
+      const parsed = parseNationalPhone(document.getElementById('login-phone').value, document.getElementById('country-select').value);
+      if (!parsed.valid) return showToast(parsed.error, true);
+
+      const pin = document.getElementById('login-pin').value.trim();
+      const user = db.clients.find(c => (c.nationalNumber === parsed.nationalNumber && c.countryCode === parsed.country.code) || c.phone === parsed.e164);
+      if (!user || user.pin !== pin) return showToast('Numéro ou code PIN incorrect.', true);
+
+      currentClientId = user.id;
+      user.lastVisit = new Date().toISOString().slice(0, 10);
+      saveDb(db);
+      renderClientView();
+      showToast(`Bienvenue ${user.name} !`);
+    }
+
+    function quickDemoLogin(countryCode, nationalNumber, pin) {
+      const db = loadDb();
+      const parsed = parseNationalPhone(nationalNumber, countryCode);
+      const user = db.clients.find(c => c.nationalNumber === parsed.nationalNumber && c.pin === pin);
+      if (!user) return;
+      currentClientId = user.id;
+      renderClientView();
+      showToast(`Connecté en tant que ${user.name}`);
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const db = loadDb();
+      const name = document.getElementById('reg-name').value.trim();
+      const parsed = parseNationalPhone(document.getElementById('reg-phone').value, document.getElementById('country-select').value);
+      const pin = document.getElementById('reg-pin').value.trim();
+
+      if (!parsed.valid) return showToast(parsed.error, true);
+      if (!/^\d{4}$/.test(pin)) return showToast('Le code PIN doit contenir exactement 4 chiffres.', true);
+
+      const exists = db.clients.some(
+        c => (c.nationalNumber === parsed.nationalNumber && c.countryCode === parsed.country.code) || c.phone === parsed.e164
+      );
+      if (exists) return showToast('Ce numéro est déjà enregistré.', true);
+
+      const clientCode = generateRandomNumericCode(db.clients);
+      const newClient = {
+        id: 'u_' + Date.now(), clientCode, name, countryCode: parsed.country.code, nationalNumber: parsed.nationalNumber,
+        phone: parsed.e164, pin, points: 20, avatar: null, lastVisit: new Date().toISOString().slice(0, 10), lastSpinDate: null,
+        notifications: [{ id: 'n_' + Date.now(), text: `Bienvenue chez Carrazeda ! Code client : ${clientCode} (+20 pts offerts).`, date: 'Aujourd’hui' }]
+      };
+      db.clients.push(newClient);
+      saveDb(db);
+      currentClientId = newClient.id;
+      e.target.reset();
+      renderClientView();
+      showToast(`Compte créé ! Code : ${clientCode}`);
+    }
+
+    function openForgotPinModal() { document.getElementById('forgot-pin-modal').classList.remove('hidden'); }
+    function closeForgotPinModal() { document.getElementById('forgot-pin-modal').classList.add('hidden'); }
+
+    function submitForgotPinRequest(e) {
+      e.preventDefault();
+      const db = loadDb();
+      const parsed = parseNationalPhone(document.getElementById('forgot-pin-phone').value, document.getElementById('country-select').value);
+      if (!parsed.valid) return showToast(parsed.error, true);
+      const client = db.clients.find(c => c.nationalNumber === parsed.nationalNumber || c.phone === parsed.e164);
+      if (!client) return showToast('Aucun compte trouvé avec ce numéro.', true);
+
+      if (!db.pinRequests.some(r => r.phone === client.phone && r.status === 'pending')) {
+        db.pinRequests.push({
+          id: 'pr_' + Date.now(), clientId: client.id, name: client.name, phone: client.phone,
+          requestedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), status: 'pending'
+        });
+        saveDb(db);
+      }
+      closeForgotPinModal();
+      e.target.reset();
+      showToast('Demande envoyée au gérant.');
+    }
+
+    function logoutClient() {
+      currentClientId = null;
+      document.getElementById('qr-ticket-box').classList.add('hidden');
+      renderClientView();
+    }
+
+    function renderClientView() {
+      const db = loadDb();
+      const client = db.clients.find(c => c.id === currentClientId) || null;
+      renderClientAvatar(client);
+
+      const authBox = document.getElementById('client-auth');
+      const dashBox = document.getElementById('client-dashboard');
+
+      if (!client) {
+        authBox.classList.remove('hidden');
+        dashBox.classList.add('hidden');
+        return;
+      }
+      authBox.classList.add('hidden');
+      dashBox.classList.remove('hidden');
+
+      document.getElementById('client-greeting').textContent = `Bonjour, ${client.name}`;
+      document.getElementById('client-phone-display').textContent = `Tél : ${client.nationalNumber || client.phone}`;
+      document.getElementById('client-unique-code').textContent = client.clientCode;
+      document.getElementById('card-client-code').textContent = client.clientCode;
+      document.getElementById('card-client-linked-phone').textContent = `Lié au numéro : +${client.phone}`;
+      document.getElementById('client-points-balance').textContent = `${client.points} pts`;
+      document.getElementById('notif-count').textContent = client.notifications.length;
+      document.getElementById('happy-hour-badge').classList.toggle('hidden', !db.happyHour);
+
+      renderMenu(db, client);
+      renderClientNotifs(client);
+    }
+
+    function setClientTab(tab) {
+      ['actions', 'spin', 'notifs'].forEach(t => {
+        document.getElementById(`cpanel-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`ctab-${t}`).className = t === tab
+          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold carrazeda-btn whitespace-nowrap'
+          : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#184A5B] text-[#E6D7C3] border border-[#C99A66]/30 whitespace-nowrap';
+      });
+    }
+
+    function renderMenu(db, client) {
+      const container = document.getElementById('menu-list');
+      container.innerHTML = '';
+      db.menu.forEach(item => {
+        const enough = client.points >= item.pts;
+        const missing = Math.max(0, item.pts - client.points);
+        const card = document.createElement('div');
+        card.className = `p-3.5 rounded-xl border flex flex-col justify-between gap-2.5 ${
+          enough ? 'bg-[#103542] border-[#C99A66]' : 'bg-[#0B252F]/85 border-[#C9BFAE]/20 opacity-85'
+        }`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] uppercase tracking-wider text-[#C9BFAE]">${item.cat}</span>
+              <span class="text-[10px] font-mono font-bold text-[#C99A66]">${item.id.toUpperCase()}</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 mt-0.5">
+              <h4 class="font-bold text-sm text-white">${item.name}</h4>
+              <span class="text-xs text-[#E6D7C3]">${item.priceDh} DH</span>
+            </div>
+            <p class="text-xs font-bold mt-1 text-[#C99A66]">${item.pts} points</p>
+          </div>
+          ${
+            enough
+              ? `<button onclick="generateRedemptionQR('${item.id}')" class="w-full py-2 rounded-lg text-xs font-bold carrazeda-btn">Échanger (QR Code)</button>`
+              : `<button onclick="notifyMissingPoints('${item.name}', ${missing})" class="w-full py-2 rounded-lg text-xs font-semibold bg-[#184A5B] text-[#C9BFAE] border border-[#C9BFAE]/25">Il manque ${missing} pts</button>`
+          }
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function notifyMissingPoints(itemName, missing) {
+      const db = loadDb();
+      const client = db.clients.find(c => c.id === currentClientId);
+      const msg = `Règle Tout-ou-Rien : il vous manque ${missing} points pour "${itemName}".`;
+      client.notifications.unshift({ id: 'n_' + Date.now(), text: msg, date: 'À l’instant' });
+      saveDb(db);
+      renderClientView();
+      showToast(msg, true);
+    }
+
+    function buildAdminScanUrl(ticketCode) {
+      const base = window.location.href.replace(/[^/]*$/, '') + 'admin.html';
+      return `${base}?scan=${encodeURIComponent(ticketCode)}`;
+    }
+
+    function generateRedemptionQR(itemId) {
+      const db = loadDb();
+      const client = db.clients.find(c => c.id === currentClientId);
+      const item = db.menu.find(m => m.id === itemId);
+      if (!item || client.points < item.pts) return;
+
+      const code = 'CRZ-' + Math.floor(1000 + Math.random() * 9000);
+      const itemCode = item.id.toUpperCase();
+      const existing = db.tickets.find(t => t.clientId === client.id && t.status === 'pending');
+
+      const payload = {
+        code,
+        clientId: client.id,
+        clientCode: client.clientCode,
+        clientName: client.name,
+        clientPhone: client.phone,
+        itemId: item.id,
+        itemCode,
+        itemName: item.name,
+        ptsCost: item.pts,
+        status: 'pending'
+      };
+
+      if (existing) {
+        Object.assign(existing, payload);
+      } else {
+        db.tickets.unshift(payload);
+      }
+      saveDb(db);
+
+      document.getElementById('qr-ticket-box').classList.remove('hidden');
+      document.getElementById('ticket-item-name').textContent = item.name;
+      document.getElementById('ticket-item-code').textContent = `Code Produit : ${itemCode}`;
+      document.getElementById('ticket-item-cost').textContent = `Coût : ${item.pts} points (100% points)`;
+      document.getElementById('ticket-code-text').textContent = code;
+
+      const qrContainer = document.getElementById('qrcode-canvas');
+      qrContainer.innerHTML = '';
+      new QRCode(qrContainer, { text: buildAdminScanUrl(code), width: 152, height: 152 });
+      showToast(`QR Code ${code} généré (${itemCode}) !`);
+    }
+
+    function playSpin(testMode) {
+      const db = loadDb();
+      if (!db.spinEnabled) return showToast('La Roue de la Chance est désactivée.', true);
+      const client = db.clients.find(c => c.id === currentClientId);
+      const today = new Date().toISOString().slice(0, 10);
+      if (!testMode && client.lastSpinDate === today) return showToast('Spin déjà utilisé aujourd’hui !', true);
+
+      const outcomes = [
+        { label: 'Jackpot ! 1 Café Noir / Tisane gratuit', deg: 30, type: 'free_item', value: 'Café Noir / Tisane' },
+        { label: 'Réduction -15% sur votre prochaine commande', deg: 90, type: 'coupon', value: 'Coupon -15%' },
+        { label: '+25 Points Bonus ajoutés à votre solde', deg: 150, type: 'points', value: 25 },
+        { label: 'Pas cette fois — retentez votre chance !', deg: 210, type: 'none', value: null },
+        { label: 'Réduction -10% sur votre prochaine commande', deg: 270, type: 'coupon', value: 'Coupon -10%' },
+        { label: 'Dommage — belle journée chez Carrazeda !', deg: 330, type: 'none', value: null }
+      ];
+
+      const pick = outcomes[Math.floor(Math.random() * outcomes.length)];
+      wheelRotation += 1440 + (360 - pick.deg);
+      document.getElementById('spin-wheel').style.transform = `rotate(${wheelRotation}deg)`;
+      if (!testMode) client.lastSpinDate = today;
+
+      setTimeout(() => {
+        const freshDb = loadDb();
+        const freshClient = freshDb.clients.find(c => c.id === currentClientId);
+        if (pick.type === 'points') freshClient.points += pick.value;
+        if (pick.type !== 'none') {
+          freshClient.notifications.unshift({ id: 'n_' + Date.now(), text: `Spin : ${pick.label}`, date: 'À l’instant' });
+        }
+        saveDb(freshDb);
+        renderClientView();
+        const box = document.getElementById('spin-result-box');
+        box.textContent = pick.label;
+        box.classList.remove('hidden');
+        showToast(pick.label);
+      }, 4050);
+    }
+
+    function renderClientNotifs(client) {
+      const list = document.getElementById('client-notifs-list');
+      list.innerHTML = '';
+      if (!client.notifications.length) {
+        list.innerHTML = '<p class="text-xs text-[#C9BFAE]">Aucune notification.</p>';
+        return;
+      }
+      client.notifications.forEach(n => {
+        const div = document.createElement('div');
+        div.className = 'p-3 rounded-xl carrazeda-surface flex items-center justify-between gap-3';
+        div.innerHTML = `<span class="text-xs sm:text-sm text-[#E6D7C3]">${n.text}</span><span class="text-[11px] text-[#C9BFAE]">${n.date}</span>`;
+        list.appendChild(div);
+      });
+    }
+
+    initCountrySelect();
+    attachHardMaxLengthListeners();
+    renderClientView();
+  </script>
+</body>
+</html>
